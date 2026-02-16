@@ -1,0 +1,108 @@
+<main class="page">
+  <section class="hero">
+    <p class="badge">Projeto de demonstracao para vaga Java + Quarkus + Angular 12</p>
+    <h1>Vetta Careers Portal</h1>
+    <p class="lead">
+      Frontend em Angular 12 consumindo API Quarkus com cadastro de candidatura.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>Vagas abertas</h2>
+    <p *ngIf="loadingJobs" class="muted">Carregando vagas...</p>
+
+    <div class="jobs-grid" *ngIf="!loadingJobs">
+      <article class="job-card" *ngFor="let job of jobs; trackBy: trackByJobId">
+        <header>
+          <h3>{{ job.title }}</h3>
+          <span>{{ job.seniority }}</span>
+        </header>
+        <p>{{ job.summary }}</p>
+        <p class="location">{{ job.location }}</p>
+        <ul>
+          <li *ngFor="let tech of job.stack">{{ tech }}</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Candidatar-se</h2>
+
+    <form [formGroup]="applicationForm" (ngSubmit)="onSubmit()" novalidate>
+      <label for="jobId">Vaga</label>
+      <select id="jobId" formControlName="jobId">
+        <option *ngFor="let job of jobs" [ngValue]="job.id">
+          {{ job.title }}
+        </option>
+      </select>
+
+      <label for="name">Nome</label>
+      <input id="name" type="text" formControlName="name" placeholder="Seu nome completo" />
+      <small
+        *ngIf="applicationForm.get('name')?.invalid && applicationForm.get('name')?.touched"
+        class="error"
+      >
+        Nome obrigatorio (maximo 120 caracteres).
+      </small>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" formControlName="email" placeholder="voce@exemplo.com" />
+      <small
+        *ngIf="applicationForm.get('email')?.invalid && applicationForm.get('email')?.touched"
+        class="error"
+      >
+        Informe um email valido.
+      </small>
+
+      <label for="githubUrl">GitHub (opcional)</label>
+      <input
+        id="githubUrl"
+        type="url"
+        formControlName="githubUrl"
+        placeholder="https://github.com/seu-usuario"
+      />
+
+      <label for="coverLetter">Resumo profissional</label>
+      <textarea
+        id="coverLetter"
+        rows="5"
+        formControlName="coverLetter"
+        placeholder="Descreva sua experiencia com Java, Quarkus e Angular."
+      ></textarea>
+      <small
+        *ngIf="
+          applicationForm.get('coverLetter')?.invalid &&
+          applicationForm.get('coverLetter')?.touched
+        "
+        class="error"
+      >
+        O resumo deve ter entre 30 e 1200 caracteres.
+      </small>
+
+      <button type="submit" [disabled]="submitting">
+        {{ submitting ? 'Enviando...' : 'Enviar candidatura' }}
+      </button>
+    </form>
+
+    <p *ngIf="submitMessage" class="success">{{ submitMessage }}</p>
+    <p *ngIf="submitError" class="error">{{ submitError }}</p>
+  </section>
+
+  <section class="panel">
+    <h2>Candidaturas recebidas</h2>
+    <p *ngIf="loadingCandidates" class="muted">Carregando candidaturas...</p>
+
+    <div *ngIf="!loadingCandidates && candidates.length === 0" class="muted">
+      Nenhuma candidatura enviada ainda.
+    </div>
+
+    <div class="candidate-list" *ngIf="!loadingCandidates && candidates.length > 0">
+      <article class="candidate-card" *ngFor="let candidate of candidates">
+        <h3>{{ candidate.name }}</h3>
+        <p>{{ candidate.email }}</p>
+        <p class="meta">Vaga ID: {{ candidate.jobId }} | {{ candidate.appliedAt }}</p>
+      </article>
+    </div>
+  </section>
+</main>
